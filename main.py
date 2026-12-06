@@ -56,6 +56,12 @@ def validate_png(path):
             width, height = struct.unpack(">II", payload[:8])
             if (width, height) != (1024, 1024):
                 fail("image is %dx%d, expected 1024x1024" % (width, height))
+            bit_depth = payload[8]
+            color_type = payload[9]
+            if bit_depth != 8:
+                fail("image has bit depth %d, expected 8" % bit_depth)
+            if color_type not in (2, 6):
+                fail("image has color type %d, expected 2 (RGB) or 6 (RGBA)" % color_type)
             saw_ihdr = True
         elif chunk_type == b"IEND":
             if length != 0:
